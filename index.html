@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>琴譜館 OpusNote — 五線譜鋼琴譜庫與練習工作室</title>
+  <meta name="description" content="雙引擎完整鋼琴五線譜 App：收錄 45 首完整多頁公有領域大師全譜、離線擬真鋼琴音色、雙手分練、移調、節拍器與 .mxl / .musicxml / .mid 匯入。" />
+  <meta name="theme-color" content="#f5f1e8" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#12100e" media="(prefers-color-scheme: dark)" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="琴譜館" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="vendor/abcjs-audio.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- =================================================================
+       Sticky Navigation Header
+       ================================================================= -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand" id="brand-btn" title="回到曲庫首頁">
+        <div class="brand-mark">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="5" width="20" height="14" rx="2"/>
+            <line x1="8" y1="5" x2="8" y2="13"/>
+            <line x1="12" y1="5" x2="12" y2="13"/>
+            <line x1="16" y1="5" x2="16" y2="13"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">琴譜館</span>
+          <span class="brand-sub">OpusNote</span>
+        </div>
+      </div>
+
+      <div class="global-search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="global-search-input" placeholder="搜尋曲名、作曲家、調號、標籤..." autocomplete="off" />
+        <span class="search-kbd">Ctrl K</span>
+      </div>
+
+      <nav class="nav-pills" aria-label="主導覽">
+        <button class="nav-pill active" data-nav="library">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          曲庫
+        </button>
+        <button class="nav-pill" data-nav="import">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          匯入譜面
+        </button>
+        <button class="nav-pill" data-nav="editor">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          五線譜編輯器
+        </button>
+        <button class="nav-pill" data-nav="finder">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          找譜資源
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <button class="install-btn" id="header-install-btn" title="安裝琴譜館到電腦或手機桌面">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v12"/><polyline points="7 10 12 15 17 10"/><path d="M5 20h14"/></svg>
+          <span>下載 App</span>
+        </button>
+        <button class="icon-btn" id="header-fav-btn" title="我的收藏">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+          <span class="badge-count hidden" id="fav-badge">0</span>
+        </button>
+        <button class="icon-btn" id="theme-toggle-btn" title="切換夜間護眼模式"></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <!-- ===============================================================
+         VIEW 1: Library (曲庫)
+         =============================================================== -->
+    <section id="view-library" class="view-panel">
+      <div class="library-hero">
+        <div>
+          <div class="hero-eyebrow">
+            <span>𝄞</span> 雙引擎全譜館 · 完整多頁五線譜 ＋ 全網公有領域即時搜譜
+          </div>
+          <h1 class="hero-title">真正完整的鋼琴五線譜，<br />打開就能彈奏、搜譜與列印</h1>
+          <p class="hero-desc">
+            全面升級 <strong>OpenSheetMusicDisplay 印刷級全譜引擎</strong>，收錄 <strong>45 首完整公有領域大師全譜</strong>
+            （貝多芬《給愛麗絲》《月光》《悲愴》《命運》、蕭邦《夜曲》《敘事曲》《圓舞曲》、德布西《月光》、李斯特《鐘》《愛之夢》、巴哈《平均律》《觸技曲》等）＋ 6 首東方與民謠經典；
+            並整合 <strong>IMSLP / Internet Archive 即時線上搜譜</strong> 與 <code>.mxl</code> / <code>.musicxml</code> / <code>.mid</code> 拖曳匯入！
+          </p>
+          <div class="hero-actions">
+            <button class="btn btn-primary" id="hero-play-featured">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+              立即試彈《給愛麗絲》
+            </button>
+            <button class="btn btn-secondary" id="hero-install-btn">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v12"/><polyline points="7 10 12 15 17 10"/><path d="M5 20h14"/></svg>
+              安裝成電腦 / 手機 App
+            </button>
+            <button class="btn btn-ghost" id="hero-import-btn">匯入樂譜</button>
+            <button class="btn btn-ghost" id="hero-compose-btn">＋ 創作五線譜</button>
+          </div>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-card">
+            <div class="stat-value" id="stat-total">51</div>
+            <div class="stat-label">曲庫總曲目（45 首完整全譜）</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="stat-cats">5</div>
+            <div class="stat-label">精選主題分類</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="stat-custom">0</div>
+            <div class="stat-label">我的匯入 / 自創</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="stat-favs">0</div>
+            <div class="stat-label">收藏的曲譜</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <div class="category-chips" id="category-chips"></div>
+        <div class="filter-selects">
+          <select id="filter-diff" class="select-control" aria-label="篩選難度">
+            <option value="all">全部難度</option>
+            <option value="1">入門</option>
+            <option value="2">初級</option>
+            <option value="3">進階</option>
+            <option value="4">大師</option>
+          </select>
+          <select id="filter-sort" class="select-control" aria-label="排序方式">
+            <option value="default">精選推薦</option>
+            <option value="diff">難度由淺到深</option>
+            <option value="bpm">速度由慢到快</option>
+            <option value="title">曲名排序</option>
+            <option value="composer">作曲家排序</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="score-grid" id="score-grid"></div>
+    </section>
+
+    <!-- ===============================================================
+         VIEW 2: Score Viewer & Interactive Practice Studio
+         =============================================================== -->
+    <section id="view-viewer" class="view-panel hidden">
+      <div class="viewer-header">
+        <div class="viewer-title-group">
+          <button class="btn btn-secondary btn-sm" id="viewer-back-btn">← 返回曲庫</button>
+          <div>
+            <h1 class="viewer-title" id="viewer-title">曲名</h1>
+            <div class="viewer-subtitle" id="viewer-subtitle"></div>
+          </div>
+        </div>
+        <div class="viewer-header-actions">
+          <button class="btn btn-secondary btn-sm" id="viewer-fav-btn">收藏</button>
+          <button class="btn btn-secondary btn-sm" id="viewer-edit-btn">改編 / 編輯</button>
+          <button class="btn btn-secondary btn-sm" id="export-abc-btn">下載 .abc</button>
+          <button class="btn btn-secondary btn-sm" id="export-svg-btn">匯出 .svg</button>
+          <button class="btn btn-primary btn-sm" id="print-pdf-btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            列印 / 另存 PDF
+          </button>
+          <button class="btn btn-danger btn-sm hidden" id="viewer-delete-btn">刪除</button>
+        </div>
+      </div>
+
+      <!-- Sticky Practice Controls -->
+      <div class="practice-toolbar">
+        <div class="toolbar-row">
+          <!-- Transport -->
+          <div class="toolbar-group">
+            <button class="play-btn" id="play-pause-btn" title="播放 / 暫停（空白鍵）">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+            </button>
+            <button class="ctrl-btn" id="stop-btn" title="停止並回到開頭">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+            </button>
+          </div>
+
+          <!-- Tempo -->
+          <div class="toolbar-group">
+            <span class="group-label">速度</span>
+            <input type="range" id="tempo-slider" class="tempo-slider" min="40" max="160" value="100" />
+            <span class="readout" id="tempo-readout">100</span>
+            <button class="ctrl-btn" data-speed="0.5">0.5×</button>
+            <button class="ctrl-btn" data-speed="0.75">0.75×</button>
+            <button class="ctrl-btn active" data-speed="1">1×</button>
+          </div>
+
+          <!-- Transpose -->
+          <div class="toolbar-group">
+            <span class="group-label">移調</span>
+            <button class="ctrl-btn" id="tr-down-btn" title="降半音">−</button>
+            <span class="readout" id="transpose-readout">0</span>
+            <button class="ctrl-btn" id="tr-up-btn" title="升半音">＋</button>
+            <button class="ctrl-btn" id="tr-reset-btn" title="還原原調">原調</button>
+          </div>
+
+          <!-- Hand Separation -->
+          <div class="toolbar-group">
+            <span class="group-label">分練</span>
+            <div class="segmented">
+              <button class="active" data-hand="both">雙手</button>
+              <button data-hand="right">右手</button>
+              <button data-hand="left">左手</button>
+            </div>
+          </div>
+
+          <!-- Metronome & View -->
+          <div class="toolbar-group">
+            <button class="ctrl-btn" id="metro-btn" title="節拍器">節拍器</button>
+            <button class="ctrl-btn active" id="kb-toggle-btn" title="顯示 / 隱藏鋼琴鍵盤">鍵盤</button>
+          </div>
+
+          <!-- Zoom & Paper -->
+          <div class="toolbar-group">
+            <button class="ctrl-btn" id="zoom-out-btn" title="縮小">−</button>
+            <span class="readout" id="zoom-readout">100%</span>
+            <button class="ctrl-btn" id="zoom-in-btn" title="放大">＋</button>
+            <div class="segmented" style="margin-left:4px;">
+              <button data-paper-btn="ivory" class="active" title="象牙紙">象牙</button>
+              <button data-paper-btn="white" title="純白紙">白</button>
+              <button data-paper-btn="sepia" title="護眼暖黃">暖</button>
+              <button data-paper-btn="night" title="夜間深色">夜</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="progress-row">
+          <span class="readout" id="time-current">0:00</span>
+          <div class="progress-track" id="progress-track" title="點擊跳轉播放位置">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+          <span class="readout" id="time-total">0:00</span>
+        </div>
+      </div>
+
+      <!-- Authentic Sheet Music Paper -->
+      <div class="score-paper-wrap">
+        <div class="score-paper paper-ivory" id="score-paper">
+          <div class="paper-sheet-header">
+            <h2 class="paper-sheet-title" id="paper-sheet-title"></h2>
+            <div class="paper-sheet-meta">
+              <span id="paper-sheet-meta-left"></span>
+              <span id="paper-sheet-composer"></span>
+            </div>
+          </div>
+          <div class="score-loading-box hidden" id="score-loading-box">
+            <div class="spinner"></div>
+            <span>正在載入完整五線譜與音符資料...</span>
+          </div>
+          <div id="osmd-container" class="hidden"></div>
+          <div id="score-svg-container"></div>
+          <div class="score-notes-box hidden" id="score-notes-box"></div>
+        </div>
+      </div>
+
+      <!-- Interactive Piano Keyboard Dock -->
+      <div class="piano-dock" id="piano-dock">
+        <div class="piano-dock-header">
+          <div class="piano-legend">
+            <span><span class="legend-dot rh"></span>右手（高音譜號）</span>
+            <span><span class="legend-dot lh"></span>左手（低音譜號）</span>
+            <span style="opacity:.75;">可直接點擊琴鍵，或使用電腦鍵盤 <code>A–K</code> 彈奏；點擊五線譜音符亦可試聽</span>
+          </div>
+          <div class="piano-dock-controls">
+            <button class="dock-chip" id="dock-solfege-btn">音名 (C)</button>
+            <button class="dock-chip active" id="dock-labels-btn">顯示標記</button>
+          </div>
+        </div>
+        <div class="piano-scroll">
+          <div class="piano-keys" id="piano-keys"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===============================================================
+         VIEW 3: Import Score (.mid / .musicxml / .abc)
+         =============================================================== -->
+    <section id="view-import" class="view-panel hidden">
+      <div class="section-heading">
+        <h1>匯入樂譜（任何歌都能變身互動五線譜）</h1>
+        <p>支援在瀏覽器端<strong>完全離線</strong>將 MIDI、MusicXML 與 ABC 樂譜自動轉換為雙手大譜表五線譜，不需上傳到任何伺服器。</p>
+      </div>
+
+      <div class="notice-banner">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" style="flex-shrink:0; margin-top:2px;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <div>
+          <strong>關於「什麼歌都有」的版權說明：</strong>
+          商業流行歌、電影配樂與動漫原曲受著作權保護，因此本網站預設僅內建合法的公有領域經典曲目。
+          但只要您擁有任何合法下載的 <code>.mid</code> / <code>.musicxml</code> / <code>.abc</code> 樂譜檔（也可到「找譜資源」搜尋免費資源），
+          拖進下方視窗即可<strong>一鍵轉換為可播放、可移調、可雙手分練的五線譜</strong>並永久儲存在本機曲庫中！
+        </div>
+      </div>
+
+      <div class="import-grid">
+        <div class="card-panel">
+          <h2>① 上傳樂譜檔案</h2>
+          <div class="dropzone" id="import-dropzone">
+            <div class="dropzone-icon">
+              <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            </div>
+            <h3>拖曳樂譜檔案至此，或點擊選擇檔案</h3>
+            <p>自動辨識高低音聲部、調號、拍號與速度，轉換全程在本機完成</p>
+            <div class="format-pills">
+              <span class="format-pill">.mxl (MuseScore 完整譜)</span>
+              <span class="format-pill">.xml / .musicxml</span>
+              <span class="format-pill">.mid / .midi</span>
+              <span class="format-pill">.abc</span>
+            </div>
+            <input type="file" id="import-file-input" accept=".mxl,.xml,.musicxml,.mid,.midi,.abc,.txt" hidden />
+          </div>
+          <div class="import-status hidden" id="import-status"></div>
+        </div>
+
+        <div class="card-panel">
+          <h2>② 預覽資訊並加入我的曲庫</h2>
+          <div class="editor-meta-grid">
+            <div class="form-field">
+              <label for="import-title">曲名</label>
+              <input type="text" id="import-title" placeholder="例如：River Flows in You" />
+            </div>
+            <div class="form-field">
+              <label for="import-composer">作曲家 / 來源</label>
+              <input type="text" id="import-composer" placeholder="例如：Yiruma / MIDI 匯入" />
+            </div>
+          </div>
+          <div class="form-field">
+            <label for="import-abc-text">ABC 譜面內容（也可直接貼上 ABC 記譜文字）</label>
+            <textarea id="import-abc-text" rows="10" placeholder="X:1&#10;T:我的樂譜&#10;M:4/4&#10;L:1/8&#10;K:C&#10;C D E F | G4 |]"></textarea>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn btn-primary" id="import-open-btn">儲存並立即開啟練琴</button>
+            <button class="btn btn-secondary" id="import-save-btn">僅儲存至我的曲庫</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===============================================================
+         VIEW 4: Live Grand-Staff Editor / Composer Studio
+         =============================================================== -->
+    <section id="view-editor" class="view-panel hidden">
+      <div class="section-heading">
+        <h1>五線譜編輯器（即時渲染大譜表）</h1>
+        <p>使用簡潔的 ABC 記譜法即時撰寫或改編鋼琴五線譜，右側立即呈現印刷級向量譜面並支援試聽與列印 PDF。</p>
+      </div>
+
+      <div class="editor-layout">
+        <div class="card-panel">
+          <div class="editor-meta-grid">
+            <div class="form-field">
+              <label for="editor-title">曲名</label>
+              <input type="text" id="editor-title" placeholder="我的創作小曲" />
+            </div>
+            <div class="form-field">
+              <label for="editor-composer">作者</label>
+              <input type="text" id="editor-composer" placeholder="作者名稱" />
+            </div>
+          </div>
+          <div class="form-field">
+            <label for="editor-diff">難度標籤</label>
+            <select id="editor-diff">
+              <option value="1">入門</option>
+              <option value="2" selected>初級</option>
+              <option value="3">進階</option>
+              <option value="4">大師</option>
+            </select>
+          </div>
+          <label style="display:block; font-size:0.82rem; font-weight:600; color:var(--text-secondary); margin-bottom:6px;">快速插入記號</label>
+          <div class="abc-insert-bar">
+            <button class="insert-chip" data-insert="C D E F | ">音階</button>
+            <button class="insert-chip" data-insert="[CEG]2 ">C和弦</button>
+            <button class="insert-chip" data-insert="[FAC]2 ">F和弦</button>
+            <button class="insert-chip" data-insert="[GBd]2 ">G和弦</button>
+            <button class="insert-chip" data-insert="z2 ">休止符</button>
+            <button class="insert-chip" data-insert="^">升記號 #</button>
+            <button class="insert-chip" data-insert="_">降記號 b</button>
+            <button class="insert-chip" data-insert="=">還原記號 ♮</button>
+            <button class="insert-chip" data-insert=" | ">小節線</button>
+            <button class="insert-chip" data-insert=" |]">終止線</button>
+          </div>
+          <div class="form-field">
+            <textarea id="editor-abc" rows="13" spellcheck="false"></textarea>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-primary btn-sm" id="editor-save-btn">儲存到我的曲庫</button>
+            <button class="btn btn-secondary btn-sm" id="editor-preview-play">▶ 全螢幕試聽與練琴</button>
+            <button class="btn btn-ghost btn-sm" id="editor-reset-btn">重設範例</button>
+          </div>
+        </div>
+
+        <div class="editor-preview-paper">
+          <div style="font-size:0.78rem; color:#7c7063; margin-bottom:10px; display:flex; justify-content:space-between;">
+            <span>即時五線譜預覽（點擊任一音符可試聽）</span>
+            <span>Grand Staff SVG</span>
+          </div>
+          <div id="editor-preview"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===============================================================
+         VIEW 5: Legal External Score Finder (找譜資源)
+         =============================================================== -->
+    <section id="view-finder" class="view-panel hidden">
+      <div class="section-heading">
+        <h1>全網合法找譜資源中心</h1>
+        <p>輸入任何想彈的歌名（流行、動漫、電影配樂、古典、爵士），一鍵直達全球最大的合法樂譜與 MIDI 資料庫。</p>
+      </div>
+
+      <div class="finder-search-box">
+        <label for="finder-query" style="font-weight:700; font-family:var(--font-serif); font-size:1.05rem;">搜尋你想找的鋼琴譜</label>
+        <div class="finder-input-row">
+          <input type="text" id="finder-query" placeholder="例如：Chopin Ballade、Moonlight Sonata、Bach Prelude、Mozart、Debussy..." />
+          <button class="btn btn-primary" id="finder-search-btn">即時搜尋全網公有領域譜庫</button>
+        </div>
+        <div class="quick-tags">
+          <span>熱門關鍵字：</span>
+          <button class="chip" data-quick-query="Chopin Nocturne">Chopin Nocturne</button>
+          <button class="chip" data-quick-query="Clair de Lune">Clair de Lune</button>
+          <button class="chip" data-quick-query="Bach Fugue">Bach Fugue</button>
+          <button class="chip" data-quick-query="Beethoven Sonata">Beethoven Sonata</button>
+          <button class="chip" data-quick-query="Liszt Hungarian">Liszt Hungarian</button>
+          <button class="chip" data-quick-query="Joe Hisaishi">Joe Hisaishi 久石讓</button>
+        </div>
+      </div>
+
+      <div class="live-search-panel hidden" id="live-search-panel">
+        <div class="live-search-header">
+          <h2 style="font-family:var(--font-serif); margin:0; font-size:1.15rem;" id="live-search-title">即時搜尋結果（IMSLP + Internet Archive）</h2>
+          <span id="live-search-count" class="meta-pill"></span>
+        </div>
+        <div id="live-search-body"></div>
+      </div>
+
+      <div class="resource-grid" id="resource-grid"></div>
+
+      <div class="card-panel">
+        <h2 style="margin-bottom:14px;">三步驟把全網的歌放進「琴譜館」練習</h2>
+        <div class="steps-grid">
+          <div class="step-card">
+            <div class="step-num">01</div>
+            <strong>搜尋並找到曲譜</strong>
+            <p style="font-size:0.86rem; color:var(--text-secondary); margin:6px 0 0;">
+              在上方輸入歌名，點擊前往 MuseScore、BitMidi 或 Mutopia 等平台尋找鋼琴版。
+            </p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">02</div>
+            <strong>下載 .mid 或 .musicxml</strong>
+            <p style="font-size:0.86rem; color:var(--text-secondary); margin:6px 0 0;">
+              選擇下載標準 MIDI（<code>.mid</code>）或 MusicXML（<code>.xml</code> / <code>.musicxml</code>）檔案。
+            </p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">03</div>
+            <strong>拖進「匯入譜面」開練</strong>
+            <p style="font-size:0.86rem; color:var(--text-secondary); margin:6px 0 0;">
+              回到本網站「匯入譜面」拖入檔案，即刻自動轉成五線譜，支援變速、移調、雙手分練與琴鍵燈光！
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- =================================================================
+       PWA Install App & Offline Full-Score Manager Modal
+       ================================================================= -->
+  <div class="pwa-modal hidden" id="pwa-modal" role="dialog" aria-modal="true" aria-labelledby="pwa-modal-title">
+    <div class="pwa-modal-card">
+      <div class="pwa-modal-header">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <img src="icons/icon-192.png" alt="琴譜館 App 圖示" class="pwa-app-icon" />
+          <div>
+            <h2 id="pwa-modal-title" style="margin:0; font-family:var(--font-serif); font-size:1.25rem;">安裝「琴譜館」App</h2>
+            <div style="display:flex; align-items:center; gap:8px; margin-top:3px; font-size:0.8rem; color:var(--text-secondary);">
+              <span>電腦與手機跨平台支援 · 離線可用</span>
+              <span class="meta-pill diff-1" id="pwa-network-pill">已連線</span>
+            </div>
+          </div>
+        </div>
+        <button class="icon-btn" id="pwa-modal-close" aria-label="關閉">✕</button>
+      </div>
+
+      <p id="pwa-install-status" class="pwa-status-text"></p>
+      <button class="btn btn-primary hidden" id="pwa-native-install-btn" style="width:100%; margin-bottom:16px;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3v12"/><polyline points="7 10 12 15 17 10"/><path d="M5 20h14"/></svg>
+        立即一鍵安裝到本裝置
+      </button>
+
+      <div class="pwa-platform-grid">
+        <div class="pwa-plat-card" data-plat-card="desktop">
+          <div class="pwa-plat-title">💻 Windows / Mac 電腦</div>
+          <ol class="pwa-steps">
+            <li>用 <strong>Chrome</strong> 或 <strong>Edge</strong> 開啟本網站</li>
+            <li>點擊網址列右側的「<strong>安裝琴譜館</strong>」圖示（或上方一鍵按鈕）</li>
+            <li>Windows 使用者也可直接雙擊專案資料夾中的 <code>啟動琴譜館.bat</code> 以獨立視窗開啟！</li>
+          </ol>
+        </div>
+        <div class="pwa-plat-card" data-plat-card="android">
+          <div class="pwa-plat-title">🤖 Android 手機 / 平板</div>
+          <ol class="pwa-steps">
+            <li>用 <strong>Chrome</strong> 開啟網址</li>
+            <li>點右上角「<strong>⋮</strong>」選單 → 「<strong>安裝應用程式</strong>」或「<strong>加到主畫面</strong>」</li>
+            <li>安裝後桌面會出現鋼琴圖示，點開即為全螢幕 App！</li>
+          </ol>
+        </div>
+        <div class="pwa-plat-card" data-plat-card="ios">
+          <div class="pwa-plat-title">🍎 iPhone / iPad (iOS)</div>
+          <ol class="pwa-steps">
+            <li>務必使用內建 <strong>Safari</strong> 瀏覽器開啟</li>
+            <li>點擊下方工具列的「<strong>分享 ↑</strong>」圖示</li>
+            <li>滑動選擇「<strong>加入主畫面</strong>」→ 按「新增」即可完成！</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="pwa-offline-box">
+        <div class="pwa-offline-top">
+          <div>
+            <strong>📦 離線全譜包</strong>
+            <div id="pwa-cache-status" style="font-size:0.82rem; color:var(--text-secondary); margin-top:2px;">已快取 0 / 45 首完整全譜（約 1 MB）</div>
+          </div>
+          <button class="btn btn-secondary btn-sm" id="pwa-cache-all-btn">一鍵離線下載全部 45 首全譜</button>
+        </div>
+        <div class="progress-track hidden" style="margin-top:10px;">
+          <div class="progress-fill" id="pwa-cache-progress"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts (100% Local & Offline-ready Dual Engine: OSMD + abcjs + PWA) -->
+  <script src="vendor/jszip.min.js"></script>
+  <script src="vendor/opensheetmusicdisplay.min.js"></script>
+  <script src="vendor/abcjs-basic-min.js"></script>
+  <script src="js/mxl-engine.js"></script>
+  <script src="js/piano-synth.js"></script>
+  <script src="js/midi-parser.js"></script>
+  <script src="js/musicxml-parser.js"></script>
+  <script src="js/scores.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/pwa.js"></script>
+</body>
+</html>

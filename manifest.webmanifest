@@ -1,0 +1,67 @@
+{
+  "name": "琴譜館 OpusNote — 五線譜鋼琴譜庫與練習工作室",
+  "short_name": "琴譜館",
+  "description": "雙引擎完整鋼琴五線譜 App：收錄 45 首完整多頁公有領域大師全譜、離線擬真鋼琴音色、雙手分練、移調、節拍器與 .mxl / .musicxml / .mid 匯入。",
+  "id": "/opusnote-piano-hub",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["window-controls-overlay", "standalone", "minimal-ui"],
+  "orientation": "any",
+  "lang": "zh-Hant",
+  "dir": "ltr",
+  "background_color": "#f5f1e8",
+  "theme_color": "#1f1a15",
+  "categories": ["music", "education", "utilities"],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "瀏覽曲庫",
+      "short_name": "曲庫",
+      "url": "./index.html#library",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "匯入樂譜 (.mxl / .mid)",
+      "short_name": "匯入譜面",
+      "url": "./index.html#import",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "五線譜編輯器",
+      "short_name": "編輯器",
+      "url": "./index.html#editor",
+      "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ],
+  "file_handlers": [
+    {
+      "action": "./index.html#import",
+      "accept": {
+        "application/vnd.recordare.musicxml": [".mxl"],
+        "application/vnd.recordare.musicxml+xml": [".musicxml", ".xml"],
+        "audio/midi": [".mid", ".midi"],
+        "text/vnd.abc": [".abc"]
+      }
+    }
+  ]
+}
